@@ -113,6 +113,7 @@ const isActive = (path: string) => route.path === path
 
   /* Nav com card próprio, separado do panel que agora é transparente */
   .side-nav-wrap {
+    position: static;
     background: var(--color-wild-100);
     border: 2px solid var(--color-mirage-800);
     border-radius: var(--radius-200);
@@ -128,7 +129,7 @@ const isActive = (path: string) => route.path === path
     top: 0;
     height: 100%;
     width: 40px;
-    background: linear-gradient(to right, transparent, var(--color-bg-page, rgba(255,255,255,0)));
+    background: linear-gradient(to right, transparent, var(--color-bg-page, rgba(255, 255, 255, 0)));
     pointer-events: none;
     z-index: 2;
   }
@@ -149,13 +150,7 @@ const isActive = (path: string) => route.path === path
     display: none;
   }
 
-  /* Panel sem card — os sub-componentes (account-group, etc.) têm os seus próprios cards */
   .panel {
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    padding: 0;
     min-height: unset;
   }
 }

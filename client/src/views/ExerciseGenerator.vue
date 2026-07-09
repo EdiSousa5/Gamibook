@@ -710,6 +710,7 @@ const saveCreateExercise = async () => {
         await createExercise({
             id_module: targetModuleId,
             type: draft.exerciseType,
+            created_by: loggedUserId,
             content,
         })
         const list = await refreshApprovedExercisesForModule(targetModuleId)
@@ -790,6 +791,7 @@ const handleApprove = async (exercise: GeneratedExercise) => {
         await createExercise({
             id_module: targetModuleId,
             type: exercise.exerciseType,
+            created_by: loggedUserId,
             content: exercise.content,
         })
         removeGenerated(exercise.localId)
