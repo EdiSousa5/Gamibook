@@ -14,6 +14,7 @@ GamiBook is a gamified reading platform where users read books, answer exercises
 ## Commands
 
 ### Client (`cd client`)
+
 ```bash
 npm run dev          # Vite dev server at localhost:5173
 npm run build        # Type-check + production build
@@ -23,6 +24,7 @@ npm run format       # Prettier
 ```
 
 ### Infrastructure
+
 ```bash
 docker compose up -d   # Start Directus (8055), Flowise (3000), and Ollama (11434)
 ```
@@ -30,13 +32,16 @@ docker compose up -d   # Start Directus (8055), Flowise (3000), and Ollama (1143
 ## Architecture
 
 ### Data Flow
+
 The client communicates **directly with Directus** (raw `fetch` via `authFetch` / `publicFetch` helpers) for all CRUD operations — books, modules, exercises, user progress, points history, badges, notifications. Flowise is called directly by the client via its REST API to generate exercises using AI ChatFlow prompts. There is **no Express/Node server** — the `server/` folder referenced in older docs no longer exists.
 
 **Token storage:**
+
 - Access token → `sessionStorage` (cleared on tab close) — key `gb_access_token`
+- Refresh token → `localStorage` (persists across sessions) — key `gb_refresh_token`
 - User ID → `localStorage` (persists across sessions) — key `gb_user_id`
 
-All storage access should go through `services/storage.ts` helpers (`getStoredUserId`, `setStoredUserId`, `getAccessToken`, `setAccessToken`, `clearAccessToken`). Direct `localStorage.getItem('gb_user_id')` calls in views/components are a known inconsistency to be cleaned up.
+All storage access should go through `services/storage.ts` helpers (`getStoredUserId`, `setStoredUserId`, `getAccessToken`, `setAccessToken`, `clearAccessToken`, `getRefreshToken`, `setRefreshToken`, `clearRefreshToken`). Direct `localStorage.getItem('gb_user_id')` calls in views/components are a known inconsistency to be cleaned up.
 
 ### Client Structure (`client/src/`)
 
@@ -84,6 +89,7 @@ Two types are supported: `multiple-choice`, `true-false`.
 Flow: Flowise → `exerciseParser.ts` → `ExerciseGenerator.vue` (admin) / `Module.vue` (user).
 
 Exercise rules:
+
 - True/false: 1 attempt allowed
 - All others: 2 attempts allowed
 - 30-second time limit per question
@@ -110,6 +116,7 @@ Exercise rules:
 ### Role System
 
 Four roles exist in Directus:
+
 - `admin` / `admin absoluto` — Full access, admin views
 - `editora` / `autor` — Treated as admin for route guards; can generate exercises (quota: 50/day, enforced client-side only)
 - Regular users — Access only to user views
@@ -119,11 +126,13 @@ Route guards: `requiresAdmin` redirects non-admins to `/app`; `userOnly` redirec
 ### Routes
 
 **Public:**
+
 - `/` → `Home.vue` — Landing page
 - `/login` → `Login.vue`
 - `/register` → `Register.vue`
 
 **User (requiresAuth + userOnly):**
+
 - `/app` → `Dashboard.vue` — User dashboard (streak, recent book, badges, daily status)
 - `/leaderboard` → `Rankings.vue` — Global rankings with time filters
 - `/user/:id` → `UserProfile.vue` — Public user profile
@@ -136,6 +145,7 @@ Route guards: `requiresAdmin` redirects non-admins to `/app`; `userOnly` redirec
 - `/help` → `Help.vue` — FAQ
 
 **Auth-required (any role):**
+
 - `/unlock/:code` → `Unlock.vue` — QR code book unlock
 - `/settings/conta` → `SettingsAccount.vue`
 - `/settings/dados` → `SettingsUserData.vue`
@@ -144,6 +154,7 @@ Route guards: `requiresAdmin` redirects non-admins to `/app`; `userOnly` redirec
 - `/settings/privacidade` → `Privacy.vue`
 
 **Admin (requiresAuth + requiresAdmin):**
+
 - `/admin` → `AdminHome.vue` — Admin dashboard
 - `/admin/guide` → `AdminGuide.vue` — Admin usage guide
 - `/exercise-generator` → `ExerciseGenerator.vue` — AI exercise generator
@@ -175,6 +186,7 @@ Route guards: `requiresAdmin` redirects non-admins to `/app`; `userOnly` redirec
 ## Design System Rules
 
 All visual styling must use CSS variables from `styles/theme.css`. Never use raw hex colours, `px` values outside the spacing scale, or ad-hoc font families. Key tokens:
+
 - Colours: `--color-{family}-{shade}` or semantic aliases (`--color-primary`, `--color-accent`, `--color-surface`, `--color-text`, `--color-error`)
 - Spacing: `--space-{050|100|150|200|300|400|500|600|700|800|900|1000}`
 - Radius: `--radius-{100|200|400|full}`

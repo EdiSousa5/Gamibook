@@ -55,7 +55,12 @@ const submit = async () => {
 
   isLoading.value = true
   try {
-    await registerUser({ name: cleanName, email: cleanEmail, password: cleanPassword })
+    await registerUser({
+      name: cleanName,
+      email: cleanEmail,
+      password: cleanPassword,
+      date_created: new Date().toISOString(),
+    })
 
     let loggedUser = null
     try {
@@ -113,20 +118,19 @@ const submit = async () => {
         <label class="ui-field">
           <span class="label">Palavra-passe</span>
           <div class="password-wrap">
-            <input
-              :type="showPassword ? 'text' : 'password'"
-              :value="password"
-              placeholder="Mínimo 8 caracteres"
-              @input="password = ($event.target as HTMLInputElement).value"
-            />
-            <button type="button" class="eye-btn" :aria-label="showPassword ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'" @click="showPassword = !showPassword">
+            <input :type="showPassword ? 'text' : 'password'" :value="password" placeholder="Mínimo 8 caracteres"
+              @input="password = ($event.target as HTMLInputElement).value" />
+            <button type="button" class="eye-btn"
+              :aria-label="showPassword ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'"
+              @click="showPassword = !showPassword">
               <EyeSlashIcon v-if="showPassword" class="eye-icon" aria-hidden="true" />
               <EyeIcon v-else class="eye-icon" aria-hidden="true" />
             </button>
           </div>
         </label>
 
-        <UiFilePicker label="Avatar (opcional)" accept="image/*" :model-value="avatarFile" @update:model-value="onAvatarFilePick" />
+        <UiFilePicker label="Avatar (opcional)" accept="image/*" :model-value="avatarFile"
+          @update:model-value="onAvatarFilePick" />
 
         <div v-if="avatarPreview" class="avatar">
           <img :src="avatarPreview" alt="Pré-visualização do avatar" />
